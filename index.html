@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TeamShift Planner</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2430;--mut:#667085;--bd:#d9dde4;--ac:#2f6fed;--acx:#fff;
+--cО:#c8e6c9;--c1:#bbdefb;--c2:#fff3a8;--cВ:#eceff1;--cВд:#ffd9c2;--cЛ:#f8c8dc;--wk:#fde8e8;--cx:#1d2430;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--tx:#e8ebf0;--mut:#9aa3b2;--bd:#343b47;--ac:#6b9bff;--acx:#10141a;
+--cО:#25523a;--c1:#244a73;--c2:#6b5e1c;--cВ:#2a2f37;--cВд:#6b4325;--cЛ:#6b2a44;--wk:#3a2427;--cx:#e8ebf0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--tx:#e8ebf0;--mut:#9aa3b2;--bd:#343b47;--ac:#6b9bff;--acx:#10141a;
+--cО:#25523a;--c1:#244a73;--c2:#6b5e1c;--cВ:#2a2f37;--cВд:#6b4325;--cЛ:#6b2a44;--wk:#3a2427;--cx:#e8ebf0;color-scheme:dark}
+html,body{height:auto}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lb{font-size:12px;color:var(--mut);display:inline-flex;gap:4px;align-items:center}
+input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;max-width:100%;box-sizing:border-box}
+input[type=checkbox],input[type=radio]{padding:0}
+button{cursor:pointer}button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{padding:8px 14px}.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.bc{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px}
+.tm{margin:8px 0 0 18px;padding:8px;border-left:3px solid var(--bd)}
+.scroll{overflow-x:auto;border:1px solid var(--bd);border-radius:10px}
+table{border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap}
+th,td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:3px 4px;text-align:center;min-width:30px}
+thead th{background:var(--card);position:sticky;top:0}th.we{background:var(--wk)}
+.s1{position:sticky;left:0;background:var(--card);z-index:2;min-width:0;width:1%;white-space:nowrap;text-align:left}
+td.c{cursor:pointer;user-select:none;color:var(--cx)}
+.c-О{background:var(--cО)}.c-1{background:var(--c1)}.c-2{background:var(--c2)}.c-В{background:var(--cВ)}.c-Вд{background:var(--cВд)}.c-Л{background:var(--cЛ)}
+tr.boss td{font-weight:700}tr.team td{font-weight:600}tr.team td.c{box-shadow:inset 0 0 0 1px var(--mut)}
+.tg{cursor:pointer;display:inline-block;width:16px}.nm{cursor:text}
+tfoot td{font-weight:600;background:var(--card)}td.tot{font-weight:600;min-width:56px}
+td.low{background:#ff9d9d!important;color:#1d2430}
+td.high{background:#ffe082!important;color:#1d2430}
+.leg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px}.leg span{padding:2px 8px;border-radius:6px;color:var(--cx)}
+.note{color:var(--mut);font-size:12px;margin:8px 0 0}
+.warn{color:#d93025;font-weight:500}
+.ab{display:none}
+.fl{display:inline-block;max-width:150px;white-space:normal;line-height:1.25}
+.nc .s1{width:1%;padding-left:4px!important;padding-right:4px;text-align:center}
+.nc .nm{display:none}.nc .ab{display:inline;font-weight:700}
+.nc th:nth-child(2),.nc th:nth-child(3),.nc td:nth-child(2),.nc td:nth-child(3){display:none}
+.ascroll{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:#fff;margin:6px 0 10px}
+.ro #cfgCard,.ro #gsp,.ro #gsset{display:none!important}
+.noadm .adm{display:none!important}
+.srv #gsset,.srv #sv{display:none!important}
+#srv{margin:0 0 8px}
+.tgc{padding:4px 10px;min-width:36px;font-size:15px;line-height:1}
+.nr{display:flex;gap:8px;align-items:center}
+.sm{color:var(--mut);font-size:12px;white-space:nowrap}
+.scroll{-webkit-overflow-scrolling:touch;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+#hsb{position:sticky;bottom:0;z-index:6;overflow-x:auto;overflow-y:hidden;height:14px;margin-top:2px;background:var(--card);scrollbar-color:var(--mut) var(--bd)}
+#hsb::-webkit-scrollbar{height:12px}#hsb::-webkit-scrollbar-thumb{background:var(--mut);border-radius:6px}#hsb::-webkit-scrollbar-track{background:var(--bd);border-radius:6px}
+#hsbi{height:1px}
+@media (max-width:640px){
+ .wrap{padding:10px}
+ h1{font-size:19px;margin-bottom:8px}
+ .card{padding:10px;border-radius:10px;margin-bottom:10px}
+ input,select,textarea{font-size:16px}
+ .card.noprint>.row>button{flex:1 1 calc(50% - 8px);padding:9px 8px}
+ .card.noprint>.row>span[style*="flex:1"]{display:none}
+ .card.noprint>.row>.lb{flex:1 1 calc(50% - 8px);justify-content:space-between}
+ .card.noprint>.row>.lb input,.card.noprint>.row>.lb select{flex:1;min-width:0;width:auto!important}
+ .tabs button{flex:1;padding:10px 8px}
+ #gen{width:100%;padding:10px}
+ .bc{padding:8px}
+ .tm{margin:8px 0 0 4px;padding:6px 6px 6px 8px}
+ .bc>.row,.tm>.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .bc>.row>.nr,.tm>.row>input[data-f=name]{grid-column:1/-1}
+ .nr input{flex:1;width:auto!important;min-width:0}
+ .tm>.row>input[data-f=name]{width:100%!important}
+ .bc>.row>.lb,.tm>.row>.lb{display:flex;justify-content:space-between;align-items:center;gap:6px}
+ .bc>.row .lb input,.tm>.row .lb input{width:auto!important;flex:1;min-width:0}
+ .bc>.row>select,.tm>.row>select{width:100%}
+ .bc>.row>button,.tm>.row>button{padding:9px 6px}
+ .tm>.row>button[data-a=delTeam]{grid-column:1/-1}
+ #gsset .row{flex-direction:column;align-items:stretch}
+ #gsurl{min-width:0!important;width:100%}
+ table{font-size:11px}
+ th,td{min-width:26px;padding:4px 2px}
+ .s1{max-width:170px;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+ td.tot{min-width:42px}
+ #cfgHead>.nr{flex:1}
+ #cfgAll{flex:0 0 auto!important}
+}
+@media print{.noprint{display:none!important}.scroll{overflow:visible;border:0}body{background:#fff}.s1,thead th{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>TeamShift Planner</h1>
+<div class="note noprint" id="srv" style="display:none"></div>
+<div class="note warn noprint" id="cflt" style="display:none"></div>
+<datalist id="fm"><option>5/2</option><option>4/2</option><option>6/2</option><option>2/2</option><option>3/3</option></datalist>
+
+<div class="card noprint"><div class="row">
+ <label class="lb">Рік <input type="number" id="year" style="width:80px"></label>
+ <label class="lb">Місяць <select id="month"></select></label>
+ <label class="lb">Годин у зміні <input type="number" id="hrs" min="1" max="24" style="width:64px"></label>
+ <label class="lb">Мін. команд на зміні <input type="number" id="mint" min="0" style="width:64px" title="Система підбере графік так, щоб щодня було від Мін. до Мін.+1 команд"></label>
+ <label class="lb"><input type="checkbox" id="f52"> Плаваючі вихідні для 5/2</label>
+ <span style="flex:1"></span>
+ <button class="p" id="gsp" title="Надсилає обидві вкладки в вашу Google Таблицю одним натисканням (потрібне одноразове налаштування)">Надіслати в Google Таблицю</button>
+  <button id="gs">Скопіювати для Google Таблиць</button>
+ <button id="sv" title="Завантажує копію цього файлу з усіма введеними даними — її можна надсилати іншим">Зберегти файл зі змінами</button>
+ <button id="xl">Excel (.xlsx)</button>
+ <button id="pr">Друк / PDF</button>
+</div><p class="note" id="msg"></p></div>
+
+<details class="card noprint" id="gsset"><summary style="cursor:pointer;font-weight:500">Підключення до Google Таблиці (одноразове налаштування)</summary>
+ <ol style="margin:10px 0 0 18px;padding:0;font-size:13px;line-height:1.6">
+  <li>Створіть Google Таблицю (<a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>) і відкрийте <b>Розширення → Apps Script</b>.</li>
+  <li>Видаліть увесь код у редакторі, натисніть кнопку «Скопіювати скрипт» нижче, вставте код (Ctrl+V) і натисніть <b>Зберегти</b>.</li>
+  <li>Натисніть <b>Розгорнути → Нове розгортання</b>, тип — <b>Веб-застосунок</b>. «Виконувати від імені» — <b>Я</b>, «Хто має доступ» — <b>Усі</b>. Натисніть «Розгорнути» та надайте дозволи (Дозволити доступ → Додатково → Перейти до проєкту).</li>
+  <li>Скопіюйте <b>URL веб-застосунку</b> і вставте його в поле нижче. Далі натискайте «Надіслати в Google Таблицю».</li>
+ </ol>
+ <div class="row" style="margin-top:10px"><input type="text" id="gsurl" placeholder="https://script.google.com/macros/s/…/exec" style="flex:1;min-width:260px"><button id="gscopy">Скопіювати скрипт</button></div>
+ <p class="note">Кожна відправка створює нові аркуші з наступним номером: «Потоки Грудень 2026/1», «Потоки Грудень 2026/2» тощо; раніше надіслані аркуші не змінюються й не замінюються. Скрипт потрібно оновити до цієї версії, інакше старий скрипт перезаписуватиме аркуші. Хто має цей URL, може записувати в таблицю — не публікуйте його відкрито. Якщо змінюєте скрипт, створіть нове розгортання.</p>
+</details>
+<script type="text/plain" id="gsCode">function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var SOLID = SpreadsheetApp.BorderStyle.SOLID;
+
+    var names = ss.getSheets().map(function (x) { return x.getName(); });
+    var n = 1;
+    data.sheets.forEach(function (s) {
+      var prefix = s.name + '/';
+      names.forEach(function (nm) {
+        if (nm.indexOf(prefix) !== 0) return;
+        var tail = nm.substring(prefix.length);
+        if (/^\d+$/.test(tail) && Number(tail) >= n) n = Number(tail) + 1;
+      });
+    });
+
+    data.sheets.forEach(function (s) {
+      var sh = ss.insertSheet(s.name + '/' + n);
+      sh.setHiddenGridlines(true);
+      var rows = s.values.length, cols = s.values[0].length;
+      var all = sh.getRange(1, 1, rows, cols);
+      all.setValues(s.values).setBackgrounds(s.bg)
+        .setFontFamily('Arial').setFontSize(10).setFontColor('#1d2430')
+        .setHorizontalAlignment('center').setVerticalAlignment('middle');
+      sh.getRange(1, 1, rows, 1).setHorizontalAlignment('left');
+      sh.getRange(1, 1, s.tbl, cols).setBorder(true, true, true, true, true, true, '#d9dde4', SOLID);
+      s.team.forEach(function (r) {
+        sh.getRange(r, 4, 1, cols - 5).setBorder(true, true, true, true, true, true, '#667085', SOLID);
+      });
+      s.bold.forEach(function (r) { sh.getRange(r, 1, 1, cols).setFontWeight('bold'); });
+      s.foot.forEach(function (r) { sh.getRange(r, 1).setWrap(true); sh.setRowHeight(r, 32); });
+      sh.getRange(1, 1, 1, cols).setWrap(true);
+      sh.setRowHeight(1, 36);
+      sh.setFrozenRows(1);
+      sh.setFrozenColumns(1);
+      sh.setColumnWidth(1, s.w1);
+      sh.setColumnWidth(2, 58);
+      sh.setColumnWidth(3, 84);
+      if (cols > 5) sh.setColumnWidths(4, cols - 5, 30);
+      sh.setColumnWidths(cols - 1, 2, 56);
+    });
+    return ContentService.createTextOutput('ok ' + n);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() {
+  return ContentService.createTextOutput('Скрипт працює');
+}</script>
+
+<div class="tabs noprint"><button id="tb1">Потоки</button><button id="tb2">Універсали</button><button id="tb3">Архів</button></div>
+<div class="card noprint" id="archCard" style="display:none"><div class="row" style="justify-content:space-between"><b>Архів надісланих таблиць</b><button id="archClear" class="adm">Очистити архів</button></div>
+ <p class="note">Після кожного натискання «Надіслати в Google Таблицю» тут зберігається копія надісланого графіка (обидві вкладки). Її можна переглянути або завантажити як Excel. Зберігається до 50 останніх відправок — у цьому браузері та у файлі, збереженому кнопкою «Зберегти файл зі змінами».</p>
+ <div id="archList" style="margin-top:8px"></div></div>
+<div class="card noprint" id="cfgCard"><div class="row" id="cfgHead" style="justify-content:space-between"><div class="nr"><button id="cfgToggle" class="tgc" title="Згорнути / розгорнути налаштування">▾</button><b>Налаштування команд</b></div><button id="cfgAll"></button></div><div id="cfgBody" style="margin-top:8px"><div id="cfg"></div><div style="margin-top:10px"><button class="p" id="gen">Згенерувати та збалансувати графік</button></div></div></div>
+
+<div class="card" id="tblCard"><div class="noprint" style="margin-bottom:8px"><button id="ncBtn"></button></div><div class="scroll" id="tscroll"><table id="tbl"></table></div><div id="hsb" class="noprint"><div id="hsbi"></div></div>
+<div class="leg"><span class="c-О">О — основна</span><span class="c-1">1 — перша</span><span class="c-2">2 — друга</span><span class="c-В">В — вихідний</span><span class="c-Вд">Вд — відпустка</span><span class="c-Л">Л — лікарняний</span><span class="low">Менше мін.</span><span class="high">Більше мін.+1</span></div>
+<p class="note noprint">Клік по клітинці працівника змінює статус дня (1 → 2 → В → Вд → Л); клік по клітинці в рядку команди — для всієї команди. Подвійний клік по назві — перейменування. ▾/▸ — згорнути/розгорнути. При переході на інший місяць цикли 4/2 та чергування змін 1/2 для потоків продовжуються з попереднього місяця. Зміни зберігаються в браузері.</p></div>
+</div>
+
+<script type="application/json" id="seed"></script>
+<script>
+window.__errs=[];
+window.addEventListener('error',function(ev){
+ try{
+  const m=(ev&&ev.message)||'невідома помилка';
+  const loc=(ev&&ev.lineno)?(' [рядок '+ev.lineno+':'+(ev.colno||0)+']'):'';
+  window.__errs.push(m+loc);
+  const el=document.getElementById('srv');
+  if(el){el.style.display='';el.className='note warn noprint';el.textContent='⚠ Помилка на сторінці: '+m+loc;}
+ }catch(e){}
+});
+setTimeout(function(){
+ if(!window.__ts){
+  var e=document.getElementById('srv');
+  if(e){
+   e.style.display='';e.className='note warn noprint';
+   e.textContent='⚠ Код сторінки не запустився. Помилка браузера: '+(window.__errs.join(' | ')||'не зафіксована')+'. Перевірте розгортання Apps Script та шаблон Index.';
+  }
+ }
+},2500);
+</script>
+<script>
+window.__ts=1;
+const SERVER=typeof google!=='undefined'&&!!google.script&&!!google.script.run;
+let ROLE='admin',remoteV=0,saveTimer=null,saving=false,pending=false,conflict=false,archVer=0;
+const SRV={email:''};
+const canEdit=()=>ROLE==='admin'||ROLE==='edit';
+const errText=e=>String((e&&e.message)||e);
+const gs=(fn,...a)=>new Promise((ok,bad)=>google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[fn](...a));
+const MN=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+const WORK=['О','1','2'],ORD={main:['О','В','Вд','Л'],two:['1','2','В','Вд','Л']},TN={main:'Основна',two:'Дві зміни'};
+const FILL={'О':'C8E6C9','1':'BBDEFB','2':'FFF3A8','В':'ECEFF1','Вд':'FFD9C2','Л':'F8C8DC'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newTeam=(n,f='4/2',t='two',c=4)=>({name:n,fmt:f,type:t,n:c,off:'',open:true,workers:[],cells:[]});
+let S,ROWS=[];
+const now=new Date();
+$('month').innerHTML=MN.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+
+const dim=()=>new Date(S.year,S.month+1,0).getDate();
+const dow=d=>(new Date(S.year,S.month,1).getDay()+6+d)%7;
+const P=f=>{const m=/^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(f);return m&&+m[1]>0?[+m[1],+m[2]]:[5,2];};
+const autoOff=(f,i,n)=>{const[X,Y]=P(f);return Math.floor(i*(X+Y)/Math.max(n,1));};
+
+const day0=()=>Math.floor(Date.UTC(S.year,S.month,1)/864e5);
+const md=(a,b)=>((a%b)+b)%b;
+
+function mk(f,type,off,seed){
+ const[X,Y]=P(f),cy=X+Y,fixed=X===5&&Y===2&&!S.f52,mi0=day0()+3,o=[];
+ for(let d=0;d<dim();d++){
+  let w,ci;
+  if(fixed){w=md(mi0+d,7)<5;ci=Math.floor((mi0+d)/7);}
+  else{w=md(off+d,cy)<X;ci=Math.floor((off+d)/cy);}
+  o.push(!w?'В':type==='main'?'О':(md(seed+ci,2)===0?'1':'2'));
+ }
+ return o;
+}
+
+function optimizeTeams(teams, minT) {
+ if (!teams.length) return [];
+ const D = dim();
+ const n = teams.length;
+ const patterns = teams.map(t => {
+  const [X, Y] = P(t.fmt);
+  const cy = X + Y;
+  const fixed = X === 5 && Y === 2 && !S.f52;
+  const hasManual = t.off !== '' && !isNaN(+t.off);
+  const maxOff = (fixed || hasManual) ? 1 : cy;
+  const opts = [];
+  for (let off = 0; off < maxOff; off++) {
+   const actualOff = hasManual ? +t.off : off;
+   const arr = new Uint8Array(D);
+   for (let d = 0; d < D; d++) {
+    const w = fixed ? ((dow(0) + d) % 7) < 5 : ((d + actualOff) % cy) < X;
+    arr[d] = w ? 1 : 0;
+   }
+   opts.push({ off: actualOff, arr });
+  }
+  return opts;
+ });
+
+ const maxT = minT > 0 ? minT + 1 : 999;
+
+ function score(offs) {
+  let under = 0, overMax = 0, plusOne = 0;
+  for (let d = 0; d < D; d++) {
+   let cnt = 0;
+   for (let i = 0; i < n; i++) cnt += patterns[i][offs[i]].arr[d];
+   if (minT > 0 && cnt < minT) under += (minT - cnt) * 1000;
+   else if (minT > 0 && cnt > maxT) overMax += (cnt - maxT) * 500;
+   else if (minT > 0 && cnt === maxT) plusOne += 1;
+  }
+  return under + overMax + plusOne;
+ }
+
+ let bestOffs = patterns.map((opts, i) => Math.floor(i * opts.length / n) % opts.length);
+ let bestScore = score(bestOffs);
+
+ const restarts = Math.min(80, n * 12);
+ for (let r = 0; r < restarts && bestScore > 0; r++) {
+  let cur = r === 0 ? bestOffs.slice() : patterns.map(opts => Math.floor(Math.random() * opts.length));
+  let curScore = score(cur);
+  let improved = true;
+  while (improved) {
+   improved = false;
+   for (let i = 0; i < n; i++) {
+    if (patterns[i].length <= 1) continue;
+    let localBest = cur[i];
+    for (let o = 0; o < patterns[i].length; o++) {
+     if (o === cur[i]) continue;
+     const prev = cur[i];
+     cur[i] = o;
+     const s = score(cur);
+     if (s < curScore) {
+      curScore = s;
+      localBest = o;
+      improved = true;
+     } else {
+      cur[i] = prev;
+     }
+    }
+    cur[i] = localBest;
+   }
+  }
+  if (curScore < bestScore) {
+   bestScore = curScore;
+   bestOffs = cur.slice();
+  }
+ }
+ return bestOffs.map((idx, i) => patterns[i][idx].off);
+}
+
+function applyTeamSchedule(t, r, seed, keep) {
+ const A0 = day0();
+ if (!keep || typeof t.phase !== 'number') t.phase = r - A0;
+ const off = t.phase + A0;
+ t.cells = mk(t.fmt, t.type, off, seed);
+ if (t.off !== '' && !isNaN(+t.off)) { const [X, Y] = P(t.fmt); t.off = String(md(off, X + Y)); }
+ t.workers = Array.from({length: t.n}, (_, i) => ({
+  name: (t.workers[i] && t.workers[i].name) || `Працівник ${i + 1}`,
+  cells: t.cells.slice()
+ }));
+ applyNames(t);
+}
+
+function gen(keep){
+ keep = keep === true;
+ const minT = S.minTeams || 0, A0 = day0();
+ const hasPh = ts => ts.every(t => typeof t.phase === 'number');
+
+ const allBossTeams = [];
+ S.bosses.forEach((b, bi) => {
+  b.cells = mk(b.fmt, b.type, autoOff(b.fmt, bi, S.bosses.length) + A0, bi);
+  b.teams.forEach((t, ti) => allBossTeams.push({ t, seed: bi + ti }));
+ });
+ const keepB = keep && hasPh(allBossTeams.map(x => x.t));
+ const bossOffs = keepB ? [] : optimizeTeams(allBossTeams.map(x => x.t), minT);
+ allBossTeams.forEach((x, idx) => applyTeamSchedule(x.t, bossOffs[idx], x.seed, keepB));
+
+ const F = S.free;
+ const keepF = keep && hasPh(F.teams);
+ const freeOffs = keepF ? [] : optimizeTeams(F.teams, minT);
+ F.teams.forEach((t, ti) => applyTeamSchedule(t, freeOffs[ti], ti, keepF));
+ F.workers = Array.from({length: F.n}, (_, i) => ({
+  name: (F.workers[i] && F.workers[i].name) || `Працівник ${i + 1}`,
+  cells: mk(F.fmt, F.type, autoOff(F.fmt, i, F.n) + A0, i)
+ }));
+ applyNames(F);
+
+ renderAll();
+ save();
+}
+
+function build(tab,all){
+ const rows=[];
+ const addTeams=(teams,lvl,nw)=>teams.forEach(t=>{rows.push({k:'team',o:t,lvl,label:`${t.name} (${t.workers.length} чол.)`,fmt:t.fmt,type:t.type,tog:nw?0:1});
+  if(!nw&&(all||t.open!==false))t.workers.forEach(w=>rows.push({k:'w',o:w,t,lvl:lvl+1,label:w.name,fmt:t.fmt,type:t.type}));});
+ if(tab==='t1')S.bosses.forEach(b=>{rows.push({k:'boss',o:b,lvl:0,label:b.name,fmt:b.fmt,type:b.type,tog:1});if(all||b.open!==false)addTeams(b.teams,1,true);});
+ else if(S.free.mode==='A')addTeams(S.free.teams,0);
+ else S.free.workers.forEach(w=>rows.push({k:'w',o:w,lvl:0,label:w.name,fmt:S.free.fmt,type:S.free.type}));
+ return rows;
+}
+const shifts=c=>(c||[]).filter(x=>WORK.includes(x)).length;
+function foot(tab){
+ const t1=tab==='t1',ppl=build(tab,true).filter(r=>t1||r.k!=='team'),D=dim(),wt=r=>t1&&r.k==='team'?r.o.workers.length:1;
+ const defs=tab==='t1'?[['Всього людей на зміні',WORK]]:[['На основній зміні (осіб)',['О']],['На 1-й зміні (осіб)',['1']],['На 2-й зміні (осіб)',['2']],['У вихідному (осіб)',['В']]];
+ const out=defs.map(([l,codes])=>({l,codes,static:t1,v:Array.from({length:D},(_,d)=>ppl.filter(r=>codes.includes((r.o.cells||[])[d])).reduce((a,r)=>a+wt(r),0))}));
+ const tm=build(tab,true).filter(r=>r.k==='team');
+ if(tm.length)out.push({l:`Команд на зміні (мін. ${S.minTeams||0}, макс. ${(S.minTeams||0)+1})`,codes:WORK,team:1,v:Array.from({length:D},(_,d)=>tm.filter(r=>WORK.includes((r.o.cells||[])[d])).length)});
+ if(tm.length)[['Команд на 1-й зміні',['1']],['Команд на 2-й зміні',['2']]].forEach(([l,codes])=>out.push({l,codes,team:1,nohl:1,v:Array.from({length:D},(_,d)=>tm.filter(r=>codes.includes((r.o.cells||[])[d])).length)}));
+ return out;
+}
+
+function checkCoverageWarning() {
+ const msg = $('msg');
+ const minT = S.minTeams || 0;
+ if (minT <= 0) { msg.textContent = ''; msg.className = 'note'; return; }
+ const tm = build(S.tab, true).filter(r => r.k === 'team');
+ if (!tm.length) { msg.textContent = ''; msg.className = 'note'; return; }
+ const ft = foot(S.tab).find(f => f.team && !f.nohl);
+ if (!ft) return;
+ const lowDays = ft.v.filter(v => v < minT).length;
+ const highDays = ft.v.filter(v => v > minT + 1).length;
+ if (lowDays > 0 || highDays > 0) {
+  msg.className = 'note warn';
+  msg.textContent = `Увага: для обраної кількості потоків (${tm.length}) та їхніх циклів неможливо ідеально втримати коридор ${minT}–${minT+1} команд щодня (днів менше мін.: ${lowDays}, днів більше ${minT+1}: ${highDays}). Спробуйте додати команду або змінити формат графіку.`;
+ } else {
+  msg.className = 'note';
+  msg.textContent = `Графік збалансовано: щодня на зміні від ${minT} до ${minT+1} команд.`;
+ }
+}
+
+function renderTable(){
+ const D=dim();ROWS=build(S.tab);
+ const minT = S.minTeams || 0;
+ let h=`<thead><tr><th class="s1"></th><th>Графік</th><th>Тип змін</th>`;
+ for(let d=0;d<D;d++){const w=dow(d);h+=`<th class="${w>4?'we':''}">${d+1}<br>${WD[w]}</th>`;}
+ h+=`<th>Змін</th><th>Годин</th></tr></thead><tbody>`;
+ ROWS.forEach((r,i)=>{
+  const open=r.o.open!==false,c=r.o.cells||[];
+  h+=`<tr class="${r.k}"><td class="s1" style="padding-left:${6+r.lvl*18}px">${r.tog?`<span class="tg" data-tg="${i}">${open?'▾':'▸'}</span>`:r.k==='w'?'• ':''}<span class="nm" data-nm="${i}">${esc(r.label)}</span><span class="ab">${esc(abbr(r.label))}</span></td><td>${esc(r.fmt)}</td><td>${TN[r.type]}</td>`;
+  for(let d=0;d<D;d++)h+=`<td class="c c-${c[d]||'В'}" data-k="${i}" data-d="${d}">${c[d]||''}</td>`;
+  const s=shifts(c);h+=r.k==='team'?`<td class="tot">—</td><td class="tot">—</td>`:`<td class="tot">${s}</td><td class="tot">${s*S.hrs}</td>`;
+  h+=`</tr>`;
+ });
+ h+=`</tbody><tfoot>`;
+ foot(S.tab).forEach(f=>{
+  h+=`<tr><td class="s1"><span class="nm fl">${f.l}</span><span class="ab">${abbrF(f.l)}</span></td><td>—</td><td>—</td>${f.v.map(v=>{
+   let cls = '';
+   if (f.team && !f.nohl && minT > 0) {
+    if (v < minT) cls = ' class="low"';
+    else if (v > minT + 1) cls = ' class="high"';
+   }
+   return `<td${cls}>${v}</td>`;
+  }).join('')}<td></td><td></td></tr>`;
+ });
+ $('tbl').innerHTML=h+`</tfoot>`;
+ checkCoverageWarning();
+ syncBar();
+}
+
+const sel=(f,v,opts,at)=>`<select data-f="${f}" ${at}>${opts.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select>`;
+const TOPT=[['main','Основна зміна'],['two','Дві зміни']];
+const A=(b,t)=>`data-b="${b}"${t!==undefined?` data-t="${t}"`:''}`;
+const abbr=l=>{const w=String(l).replace(/\(.*?\)/g,'').trim().split(/\s+/);return (w.map(x=>/^\d/.test(x)?x:x[0]).join('').toUpperCase().slice(0,5))||String(l).slice(0,3);};
+const abbrF=l=>/^Всього/.test(l)?'Σ':/^Команд на 1/.test(l)?'К1':/^Команд на 2/.test(l)?'К2':/^Команд на/.test(l)?'К':abbr(l);
+function teamCard(t,b,ti){const a=A(b,ti);
+ return `<div class="tm"><div class="row"><input data-f="name" ${a} value="${esc(t.name)}" placeholder="Назва команди" style="width:130px">
+ <label class="lb">Графік <input data-f="fmt" ${a} list="fm" value="${esc(t.fmt)}" style="width:60px"></label>${sel('type',t.type,TOPT,a)}
+ <label class="lb">Чол. <input type="number" data-f="n" ${a} value="${t.n}" min="1" style="width:62px"></label>
+ <label class="lb">Зсув (дн.) <input data-f="off" ${a} value="${esc(t.off)}" placeholder="авто" style="width:58px" title="Залиште порожнім для автоматичного балансування"></label>
+ <button data-a="delTeam" ${a}>✕</button></div>${b==='f'?`<textarea data-f="names" ${a} placeholder="Імена працівників потоків (по одному в рядку)" style="width:100%;height:54px;margin-top:6px;box-sizing:border-box;font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px">${esc(t.names||'')}</textarea>`:''}</div>`;}
+function freeHead(F){const op=F.cfgOpen!==false;return `<div class="row" style="margin-bottom:6px"><button data-a="togFree" class="tgc" title="Згорнути / розгорнути потоки">${op?'▾':'▸'}</button><b>Потоки</b>${op?'':`<span class="sm">${F.teams.length} ком. · ${F.teams.reduce((x,t)=>x+t.n,0)} чол.</span>`}</div>`;}
+function renderCfg(){
+ $('tb1').className=S.tab==='t1'?'on':'';$('tb2').className=S.tab==='t2'?'on':'';
+ let h='';
+ if(S.tab==='t1'){
+  S.bosses.forEach((b,bi)=>{const a=A(bi);
+   const op=b.cfgOpen!==false;
+    h+=`<div class="bc"><div class="row"><div class="nr"><button data-a="togBoss" ${a} class="tgc" title="Згорнути / розгорнути команди">${op?'▾':'▸'}</button><input data-f="name" ${a} value="${esc(b.name)}" placeholder="ПІБ / назва" style="width:150px">${op?'':`<span class="sm">${b.teams.length} ком. · ${b.teams.reduce((x,t)=>x+t.n,0)} чол.</span>`}</div>
+   <label class="lb">Графік <input data-f="fmt" ${a} list="fm" value="${esc(b.fmt)}" style="width:60px"></label>${sel('type',b.type,TOPT,a)}
+   <button data-a="addTeam" ${a}>+ Додати команду</button><button data-a="delBoss" ${a}>Видалити тім ліда</button></div>
+   ${op?b.teams.map((t,ti)=>teamCard(t,bi,ti)).join(''):''}</div>`;});
+  h+=`<button data-a="addBoss">+ Додати тім ліда</button>`;
+ }else{
+  const F=S.free;
+  if(F.mode==='A')h+=freeHead(F)+(F.cfgOpen!==false?F.teams.map((t,ti)=>teamCard(t,'f',ti)).join(''):'')+`<div style="margin-top:8px"><button data-a="addTeam" data-b="f">+ Додати потік</button></div>`;
+  else h+=`<div class="row"><label class="lb">Працівників <input type="number" data-b="p" data-f="n" value="${F.n}" min="1" style="width:70px"></label>
+   <label class="lb">Графік <input type="text" data-b="p" data-f="fmt" list="fm" value="${esc(F.fmt)}" style="width:60px"></label>${sel('type',F.type,TOPT,'data-b="p"')}</div><textarea data-b="p" data-f="names" placeholder="Імена працівників (по одному в рядку)" style="width:100%;height:80px;margin-top:8px;box-sizing:border-box;font:inherit;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px">${esc(F.names||'')}</textarea>`;
+ }
+ $('cfg').innerHTML=h;
+ const objs=S.tab==='t1'?S.bosses:[S.free];
+ $('cfgAll').style.display=((S.tab==='t1'||S.free.mode==='A')&&!S.cfgHidden)?'':'none';
+ $('cfgBody').style.display=S.cfgHidden?'none':'';$('cfgToggle').textContent=S.cfgHidden?'▸':'▾';
+ $('cfgAll').textContent=objs.some(o=>o.cfgOpen!==false)?'Згорнути все':'Розгорнути все';
+}
+function renderAll(){$('year').value=S.year;$('month').value=S.month;$('hrs').value=S.hrs;$('mint').value=S.minTeams||0;$('f52').checked=!!S.f52;$('gsurl').value=S.gsUrl||'';renderCfg();renderTable();applyNc();applyView();}
+function syncBar(){const sc=$('tscroll'),bar=$('hsb');if(!sc||!bar)return;$('hsbi').style.width=sc.scrollWidth+'px';bar.style.display=sc.scrollWidth>sc.clientWidth+1?'block':'none';bar.scrollLeft=sc.scrollLeft;}
+function applyNc(){$('tbl').className=S.namesCollapsed?'nc':'';syncBar();$('ncBtn').textContent=S.namesCollapsed?'▸ Показати стовпці (імена, графік, тип)':'◂ Згорнути стовпці (імена, графік, тип)';}
+
+const getObj=el=>{const b=el.dataset.b,t=el.dataset.t;if(b==='p')return S.free;if(b==='f')return S.free.teams[t];const bo=S.bosses[b];return t===undefined?bo:bo.teams[t];};
+$('cfg').addEventListener('change',e=>{const el=e.target,f=el.dataset.f;if(!f)return;const o=getObj(el);
+ if(f==='n')o.n=Math.max(1,+el.value||1);else o[f]=el.value;
+ if(f==='off'&&o.workers&&el.dataset.t!==undefined){const v=el.value.trim();if(v!==''&&!isNaN(+v))o.phase=+v-day0();else delete o.phase;}
+ if(f==='names'){applyNames(o);renderTable();}
+ if(f==='mode')renderCfg();save();});
+$('cfg').addEventListener('click',e=>{const bt=e.target.closest('button[data-a]');if(!bt)return;const a=bt.dataset.a,b=bt.dataset.b,t=bt.dataset.t;
+  if(a==='togBoss'){const bo=S.bosses[b];bo.cfgOpen=bo.cfgOpen===false;renderCfg();save();return;}
+  if(a==='togFree'){S.free.cfgOpen=S.free.cfgOpen===false;renderCfg();save();return;}
+ if(a==='addBoss'){S.bosses.push({name:`Тім лід ${S.bosses.length+1}`,fmt:'5/2',type:'main',open:true,teams:[newTeam('Потік 1')],cells:[]});}
+ if(a==='delBoss')S.bosses.splice(b,1);
+ if(a==='addTeam'){const arr=b==='f'?S.free.teams:S.bosses[b].teams;arr.push(newTeam(`Команда ${arr.length+1}`));}
+ if(a==='delTeam')(b==='f'?S.free.teams:S.bosses[b].teams).splice(t,1);
+ gen();});
+$('gen').onclick=gen;
+$('archList').addEventListener('click',async e=>{const b=e.target.closest('button[data-ar]');if(!b)return;
+ const id=+b.dataset.id,en=(S.archive||[]).find(x=>x.id===id),a=b.dataset.ar,msg=$('msg');
+ try{
+  if(a==='view'){if(archOpen!==id)await ensureSnap(en);archOpen=archOpen===id?null:id;renderArch();}
+  if(a==='xl'&&en){await ensureSnap(en);withSnap(en,()=>exportXlsx(`Графік_${MN[en.month]}_${en.year}_${stampOf(en.ts)}.xlsx`));}
+  if(a==='del'){if(SERVER)await gs('deleteArchive',id);S.archive=(S.archive||[]).filter(x=>x.id!==id);if(archOpen===id)archOpen=null;save();applyView();}
+ }catch(err){msg.className='note warn';msg.textContent='Помилка: '+errText(err);}
+});
+let clearArm=null;
+$('archClear').onclick=async()=>{
+ const btn=$('archClear');
+ if(!clearArm){btn.textContent='Підтвердити очищення?';clearArm=setTimeout(()=>{clearArm=null;btn.textContent='Очистити архів';},4000);return;}
+ clearTimeout(clearArm);clearArm=null;btn.textContent='Очистити архів';
+ try{if(SERVER)await gs('clearArchive');S.archive=[];archOpen=null;save();applyView();}
+ catch(err){$('msg').className='note warn';$('msg').textContent='Помилка: '+errText(err);}
+};
+$('tscroll').addEventListener('scroll',()=>{const b=$('hsb'),sc=$('tscroll');if(b.scrollLeft!==sc.scrollLeft)b.scrollLeft=sc.scrollLeft;});
+$('hsb').addEventListener('scroll',()=>{const b=$('hsb'),sc=$('tscroll');if(sc.scrollLeft!==b.scrollLeft)sc.scrollLeft=b.scrollLeft;});
+if(window.addEventListener)window.addEventListener('resize',syncBar);
+$('cfgToggle').onclick=()=>{S.cfgHidden=!S.cfgHidden;renderCfg();save();};
+$('ncBtn').onclick=()=>{S.namesCollapsed=!S.namesCollapsed;applyNc();save();};
+$('cfgAll').onclick=()=>{const objs=S.tab==='t1'?S.bosses:[S.free];const any=objs.some(o=>o.cfgOpen!==false);objs.forEach(o=>o.cfgOpen=!any);renderCfg();save();};
+
+$('tbl').addEventListener('click',e=>{
+ const tg=e.target.closest('.tg');if(tg){const o=ROWS[+tg.dataset.tg].o;o.open=o.open===false;renderTable();save();return;}
+ const td=e.target.closest('td.c');if(!td||!canEdit())return;
+ const r=ROWS[+td.dataset.k],d=+td.dataset.d,ord=ORD[r.type];
+ if(!Array.isArray(r.o.cells))r.o.cells=[];
+ const cur=r.o.cells[d]||'В';
+ const nx=ord[(ord.indexOf(cur)+1)%ord.length];r.o.cells[d]=nx;
+ if(r.k==='team')r.o.workers.forEach(w=>{if(!Array.isArray(w.cells))w.cells=[];w.cells[d]=nx;});
+ renderTable();save();});
+$('tbl').addEventListener('dblclick',e=>{
+ const sp=e.target.closest('.nm');if(!sp||!canEdit())return;const o=ROWS[+sp.dataset.nm].o;
+ const inp=document.createElement('input');inp.value=o.name;inp.style.width='170px';sp.replaceWith(inp);inp.focus();inp.select();
+ let done=false;const fin=()=>{if(done)return;done=true;if(inp.value.trim())o.name=inp.value.trim();renderCfg();renderTable();save();};
+ inp.onblur=fin;inp.onkeydown=k=>{if(k.key==='Enter')fin();};});
+
+$('year').onchange=()=>{S.year=+$('year').value||now.getFullYear();gen(true);};
+$('month').onchange=()=>{S.month=+$('month').value;gen(true);};
+$('f52').onchange=()=>{S.f52=$('f52').checked;gen();};
+$('hrs').onchange=()=>{S.hrs=Math.max(1,+$('hrs').value||8);renderTable();save();};
+$('mint').onchange=()=>{S.minTeams=Math.max(0,+$('mint').value||0);gen();};
+function applyNames(o){const ls=(o.names||'').split('\n').map(s=>s.trim()).filter(Boolean);(o.workers||[]).forEach((w,i)=>{if(ls[i])w.name=ls[i];});}
+$('tb1').onclick=()=>{S.arch=false;S.tab='t1';renderAll();save();};
+$('tb2').onclick=()=>{S.arch=false;S.tab='t2';renderAll();save();};
+$('tb3').onclick=()=>{S.arch=true;renderAll();};
+$('pr').onclick=()=>{try{window.print();}catch(e){$('msg').textContent='Друк недоступний у цьому вікні — відкрийте сторінку в браузері.';}};
+
+function persist(){
+ if(SERVER){try{localStorage.setItem('teamshift.ui',JSON.stringify({tab:S.tab,cfgHidden:S.cfgHidden,namesCollapsed:S.namesCollapsed}));}catch(e){}scheduleRemote();return true;}
+ try{localStorage.setItem('teamshift.v2',JSON.stringify(S));return true;}catch(e){return false;}
+}
+function save(){S.ts=Date.now();persist();}
+
+let archOpen=null;
+const p2=n=>String(n).padStart(2,'0');
+const stampOf=ts=>{const d=new Date(ts);return `${p2(d.getDate())}.${p2(d.getMonth()+1)} ${p2(d.getHours())}-${p2(d.getMinutes())}-${p2(d.getSeconds())}`;};
+const fmtTs=ts=>{const d=new Date(ts);return `${p2(d.getDate())}.${p2(d.getMonth()+1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;};
+function withSnap(e,fn){const bak=S;S=Object.assign({tab:'t1'},e.snap,{archive:bak.archive,gsUrl:bak.gsUrl});try{return fn();}finally{S=bak;}}
+function storageOk(){try{localStorage.setItem('teamshift.t','1');localStorage.removeItem('teamshift.t');return true;}catch(e){return false;}}
+function archiveAdd(names,ts){
+ const {archive,gsUrl,ts:_t,arch,...rest}=S;
+ const snap=JSON.parse(JSON.stringify(rest));
+ S.archive=[{id:ts,ts,month:S.month,year:S.year,names,snap},...(S.archive||[])].slice(0,50);
+ S.ts=Date.now();
+ while(!persist()&&S.archive.length>1&&storageOk())S.archive.pop();
+ applyView();
+}
+function archView(e){return withSnap(e,()=>['t1','t2'].map(t=>`<p class="note" style="font-weight:600;color:var(--tx)">${t==='t1'?'Потоки':'Універсали'}</p><div class="ascroll">${tableHtml(t).h}</div>`).join(''));}
+function renderArch(){
+ const L=S.archive||[],box=$('archList');
+ if(!L.length){box.innerHTML='<p class="note">Поки що порожньо. Після кожного натискання «Надіслати в Google Таблицю» тут зберігається копія надісланої таблиці.</p>';return;}
+ box.innerHTML=L.map(e=>`<div class="bc"><div class="row" style="justify-content:space-between"><div><b>${MN[e.month]} ${e.year}</b> <span class="sm">· надіслано ${fmtTs(e.ts)}</span><div class="sm" style="white-space:normal">${esc((e.names||[]).join(' · '))}</div></div><div class="row"><button data-ar="view" data-id="${e.id}">${archOpen===e.id?'Сховати':'Переглянути'}</button><button data-ar="xl" data-id="${e.id}">Excel</button><button class="adm" data-ar="del" data-id="${e.id}">Видалити</button></div></div>${archOpen===e.id?archView(e):''}</div>`).join('');
+}
+function applyView(){
+ const a=!!S.arch;
+ $('cfgCard').style.display=a?'none':'';$('tblCard').style.display=a?'none':'';$('archCard').style.display=a?'':'none';
+ $('tb1').className=!a&&S.tab==='t1'?'on':'';$('tb2').className=!a&&S.tab==='t2'?'on':'';$('tb3').className=a?'on':'';
+ $('tb3').textContent=`Архів (${(S.archive||[]).length})`;
+ if(a)renderArch();else syncBar();
+}
+function defaultState(){
+ return {year:now.getFullYear(),month:now.getMonth(),hrs:8,minTeams:3,f52:false,tab:'t1',
+  bosses:[
+   {name:'Тім лід 1',fmt:'5/2',type:'main',open:true,teams:[newTeam('Потік 1','4/2','main',13),newTeam('Потік 2','4/2','main',13),newTeam('Команда 3','4/2','main',14)],cells:[]},
+   {name:'Тім лід 2',fmt:'5/2',type:'main',open:true,teams:[newTeam('Потік 4','4/2','main',5),newTeam('Потік 5','4/2','main',5)],cells:[]}
+  ],
+  free:{mode:'A',n:12,fmt:'4/2',type:'two',teams:[newTeam('Потік 1','4/2','two',4),newTeam('Потік 2','4/2','two',4),newTeam('Потік 3','4/2','two',4),newTeam('Потік 4','4/2','two',4),newTeam('Потік 5','4/2','two',4)],workers:[]}};
+}
+
+const hhmmss=()=>{const d=new Date();return `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;};
+const ROLE_UA={admin:'Адміністратор',edit:'Редактор',view:'Лише перегляд'};
+function setSync(st,info){
+ const el=$('srv');if(!el)return;el.style.display='';
+ el.className=(st==='err'||st==='ro')?'note warn noprint':'note noprint';
+ const who=`👤 ${SRV.email||'—'} · ${ROLE_UA[ROLE]||''}`;
+ if(st==='ro'){el.textContent=`${who}. Редагування вимкнено: щоб редагувати, адміністратор має додати вашу пошту в аркуш «Доступ» таблиці з роллю edit (або admin) і ви маєте оновити сторінку.`;return;}
+ const t={ok:'✓ збережено '+hhmmss(),saving:'⏳ збереження…',err:'⚠ помилка збереження: '+(info||''),upd:'оновлено '+hhmmss(),load:'завантаження…'}[st]||'';
+ el.textContent=`${who} · ${t}`;
+}
+function applyRole(){
+ if(!SERVER)return;
+ document.body.className=['srv',canEdit()?'':'ro',ROLE==='admin'?'':'noadm'].join(' ').trim();
+ ['hrs','mint','f52'].forEach(id=>{const e=$(id);if(e)e.disabled=!canEdit();});
+}
+function scheduleRemote(){
+ if(!SERVER||!canEdit()||conflict)return;
+ clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;pushRemote();},700);
+}
+async function pushRemote(){
+ if(saving){pending=true;return;}
+ saving=true;setSync('saving');
+ try{
+  const {archive,arch,gsUrl,ts,tab,cfgHidden,namesCollapsed,...data}=S;
+  const r=await gs('saveState',JSON.stringify(data),remoteV);
+  if(r.ok){remoteV=r.v;setSync('ok');}
+  else if(r.conflict){conflict=true;showConflict(r.cur||{});}
+ }catch(e){setSync('err',errText(e));}
+ saving=false;
+ if(pending){pending=false;scheduleRemote();}
+}
+function applyRemote(st){
+ if(!st||!st.data)return;
+ const d=JSON.parse(st.data);
+ S=Object.assign(d,{tab:S.tab,cfgHidden:S.cfgHidden,namesCollapsed:S.namesCollapsed,arch:S.arch,archive:S.archive});
+ remoteV=st.v;renderAll();
+}
+function showConflict(cur){
+ const b=$('cflt');b.style.display='';
+ b.innerHTML=`Графік уже змінив(ла) ${esc(cur.by||'інший користувач')}${cur.at?' о '+esc(fmtTs(cur.at)):''}. Ваші останні зміни не записані. <button id="cfLoad">Завантажити актуальну версію</button> <button id="cfOver">Перезаписати моїми змінами</button>`;
+ $('cfLoad').onclick=async()=>{try{const st=await gs('getState');conflict=false;b.style.display='none';applyRemote(st);setSync('upd');}catch(e){setSync('err',errText(e));}};
+ $('cfOver').onclick=()=>{remoteV=cur.v||remoteV;conflict=false;b.style.display='none';scheduleRemote();};
+}
+async function refreshArchive(){
+ const r=await gs('getArchiveList'),old=new Map((S.archive||[]).map(x=>[x.id,x.snap]));
+ S.archive=r.list.map(m=>Object.assign({},m,{snap:old.get(m.id)||null}));archVer=r.av;applyView();
+}
+async function ensureSnap(en){
+ if(en&&!en.snap&&SERVER)en.snap=JSON.parse(await gs('getSnap',en.id));
+ return en;
+}
+async function pollServer(){
+ if(document.hidden||saving||saveTimer||conflict)return;
+ const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+ try{
+  const r=await gs('getVersion');
+  if(r.v>remoteV){applyRemote(await gs('getState'));setSync('upd');}
+  if(r.av!==archVer)await refreshArchive();
+ }catch(e){}
+}
+async function initServer(){
+ setSync('load');
+ const stuck=setTimeout(()=>{const el=$('srv');el.style.display='';el.className='note warn noprint';el.textContent='⚠ Сервер не відповідає понад 15 с. Оновіть сторінку. Якщо повторюється: у Apps Script створіть нову версію розгортання та перевірте, що в Code.gs немає помилок (Виконання → журнал).';},15000);
+ try{await initServer2();}catch(e){const el=$('srv');el.style.display='';el.className='note warn noprint';el.textContent='⚠ Не вдалося запустити сторінку: '+errText(e);}
+ clearTimeout(stuck);
+}
+async function initServer2(){
+ let r;
+ try{r=await gs('getInit');}
+ catch(e){document.body.innerHTML=`<div style="font-family:system-ui;padding:24px;max-width:560px;margin:auto"><h2>Не вдалося завантажити дані</h2><p>${esc(errText(e))}</p></div>`;return;}
+ if(r.error){document.body.innerHTML=`<div style="font-family:system-ui;padding:24px;max-width:560px;margin:auto"><h2>Немає доступу</h2><p>Акаунт ${esc(r.email||'(невідомий)')} не має доступу до цього графіка. Зверніться до адміністратора.</p></div>`;return;}
+ ROLE=r.role;SRV.email=r.email;applyRole();archVer=r.av||0;
+ let ui={};try{ui=JSON.parse(localStorage.getItem('teamshift.ui')||'{}');}catch(e){}
+ const arch=(r.archive||[]).map(m=>Object.assign({},m,{snap:null}));
+ if(r.state&&r.state.data){
+  remoteV=r.state.v;
+  S=Object.assign(JSON.parse(r.state.data),{tab:ui.tab||'t1',cfgHidden:!!ui.cfgHidden,namesCollapsed:!!ui.namesCollapsed,arch:false,archive:arch});
+  renderAll();setSync(canEdit()?'ok':'ro');
+ }else{
+  S=Object.assign(defaultState(),{tab:ui.tab||'t1',archive:arch});
+  gen();setSync(canEdit()?'saving':'ro');
+ }
+ if(!canEdit())setSync('ro');
+ setInterval(pollServer,20000);
+}
+
+function init(){
+ if(SERVER)return initServer();
+ let seed=null,loc=null;const ok=o=>o&&o.bosses&&o.free;
+ try{const t=$('seed').textContent.trim();if(t)seed=JSON.parse(t);}catch(e){}
+ try{const j=localStorage.getItem('teamshift.v2')||localStorage.getItem('teamshift.v1');if(j)loc=JSON.parse(j);}catch(e){}
+ const pick=[seed,loc].filter(ok).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+ if(pick){S=pick;S.arch=false;return renderAll();}
+ S=defaultState();
+ gen();
+}
+
+const LEG=[['О — основна','C8E6C9'],['1 — перша','BBDEFB'],['2 — друга','FFF3A8'],['В — вихідний','ECEFF1'],['Вд — відпустка','FFD9C2'],['Л — лікарняний','F8C8DC'],['Менше мін.','FF9D9D'],['Більше мін.+1','FFE082']];
+const rowLabel=r=>(r.tog?'▾ ':r.k==='w'?'• ':'')+r.label;
+const hlFill=(f,v,minT)=>f.team&&!f.nohl&&minT>0?(v<minT?'FF9D9D':v>minT+1?'FFE082':null):null;
+function sheet(tab){
+ const rows=build(tab,true),n=dim(),ft=foot(tab),L=XLSX.utils.encode_col,minT=S.minTeams||0;
+ const INK='1D2430',LINE='D9DDE4',OUT='667085',last=rows.length+1,kc=L(n+5),sc=L(n+3);
+ const bd=c=>({style:'thin',color:{rgb:c}}),BX=c=>({top:bd(c),bottom:bd(c),left:bd(c),right:bd(c)});
+ const c=(v,o={})=>({v,t:typeof v==='number'?'n':'s',...(o.f?{f:o.f}:{}),s:{font:{name:'Calibri',sz:11,bold:!!o.b,color:{rgb:INK}},border:BX(o.line||LINE),alignment:{horizontal:o.h||'center',vertical:'center',wrapText:!!o.wrap,...(o.indent?{indent:o.indent}:{})},...(o.fill?{fill:{fgColor:{rgb:o.fill}}}:{})}});
+ const aoa=[],rh=[];
+ aoa.push([c('Керівник / Команда / Працівник',{b:1,h:'left'}),c('Графік',{b:1}),c('Тип змін',{b:1}),
+  ...Array.from({length:n},(_,d)=>{const w=dow(d);return c(`${d+1}\n${WD[w]}`,{b:1,wrap:1,fill:w>4?'FDE8E8':null});}),
+  c('Змін',{b:1}),c('Годин',{b:1}),c('рядок',{})]);rh.push({hpt:32});
+ rows.forEach((r,i)=>{const R=i+2,isT=r.k==='team',bold=r.k!=='w',line=isT?OUT:LINE,row=[
+  c(rowLabel(r),{b:bold,h:'left',indent:r.lvl}),c(r.fmt),c(TN[r.type])];
+  (r.o.cells||[]).forEach(v=>row.push(c(v,{b:bold,fill:FILL[v],line})));
+  if(isT)row.push(c('—'),c('—'));
+  else{const rg=`${L(3)}${R}:${L(n+2)}${R}`,sh=shifts(r.o.cells);
+   row.push(c(sh,{b:1,f:`COUNTIF(${rg},"О")+COUNTIF(${rg},"1")+COUNTIF(${rg},"2")`}),c(sh*S.hrs,{b:1,f:`${sc}${R}*${S.hrs}`}));}
+  row.push(c(r.k==='boss'?'B':isT?'T':'W'));
+  aoa.push(row);rh.push({hpt:18,level:r.lvl});});
+ ft.forEach(f=>{const row=[c(f.l,{b:1,h:'left',wrap:1}),c('—'),c('—')];
+  f.v.forEach((v,d)=>{const col=L(d+3),fill=hlFill(f,v,minT);
+   const fm=f.static?null:f.codes.map(k=>`SUMPRODUCT((($${kc}$2:$${kc}$${last})${f.team?'=':'<>'}"T")*(${col}$2:${col}$${last}="${k}"))`).join('+');
+   row.push(c(v,{b:1,fill,...(fm?{f:fm}:{})}));});
+  row.push(c(''),c(''),c(''));aoa.push(row);rh.push({hpt:30});});
+ aoa.push([]);rh.push({hpt:10});
+ LEG.forEach(([t,rgb])=>{aoa.push([c(t,{h:'left',fill:rgb,line:rgb})]);rh.push({hpt:18});});
+ const ws=XLSX.utils.aoa_to_sheet(aoa);
+ const wA=Math.min(36,Math.max(14,...rows.map(r=>rowLabel(r).length+r.lvl*2))+2);
+ ws['!cols']=[{wch:wA},{wch:8},{wch:11},...Array(n).fill({wch:4.7}),{wch:7},{wch:8},{hidden:true}];
+ ws['!rows']=rh;
+ return ws;
+}
+$('xl').onclick=()=>{
+ const msg=$('msg');
+ if(typeof XLSX==='undefined'){msg.textContent='Бібліотеку Excel не завантажено (перевірте інтернет).';return;}
+ try{
+  exportXlsx(`Графік_відвідуваності_${MN[S.month]}_${S.year}.xlsx`);
+ }catch(e){msg.textContent='Не вдалося зберегти файл Excel.';}
+};
+function tableHtml(tab){
+ const rows=build(tab,true),n=dim(),ft=foot(tab),minT=S.minTeams||0,IN='#1d2430',LN='#d9dde4',OU='#667085',NB='\u00a0';
+ const td=(v,o={})=>`<td style="border:1px solid ${o.line||LN};text-align:${o.h||'center'};vertical-align:middle;color:${IN};${o.b?'font-weight:bold;':''}${o.bg?`background-color:${o.bg};`:''}"${o.bg?` bgcolor="${o.bg}"`:''}>${v}</td>`;
+ let h='<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:11pt">';
+ let t=['Керівник / Команда / Працівник','Графік','Тип змін',...Array.from({length:n},(_,d)=>`${d+1} ${WD[dow(d)]}`),'Змін','Годин'].join('\t')+'\n';
+ h+='<tr>'+td('Керівник / Команда / Працівник',{b:1,h:'left'})+td('Графік',{b:1})+td('Тип змін',{b:1})+Array.from({length:n},(_,d)=>td(`${d+1}<br>${WD[dow(d)]}`,{b:1,bg:dow(d)>4?'#fde8e8':''})).join('')+td('Змін',{b:1})+td('Годин',{b:1})+'</tr>';
+ rows.forEach(r=>{
+  const bold=r.k!=='w',isT=r.k==='team',sh=shifts(r.o.cells),tot=isT?['','']:[sh,sh*S.hrs],lab=NB.repeat(r.lvl*3)+rowLabel(r),cs=r.o.cells||[];
+  h+='<tr>'+td(esc(lab),{b:bold,h:'left'})+td(esc(r.fmt))+td(TN[r.type])+cs.map(c=>td(c,{b:bold,bg:'#'+FILL[c],line:isT?OU:LN})).join('')+td(tot[0],{b:1})+td(tot[1],{b:1})+'</tr>';
+  t+=[lab,r.fmt,TN[r.type],...cs,...tot].join('\t')+'\n';});
+ ft.forEach(f=>{
+  h+='<tr>'+td(f.l,{b:1,h:'left'})+td('—')+td('—')+f.v.map(v=>{const x=hlFill(f,v,minT);return td(v,{b:1,bg:x?'#'+x:''});}).join('')+td('')+td('')+'</tr>';
+  t+=[f.l,'—','—',...f.v,'',''].join('\t')+'\n';});
+ h+='<tr><td></td></tr>'+LEG.map(([l,rgb])=>`<tr><td style="background-color:#${rgb};color:${IN};border:1px solid #${rgb}" bgcolor="#${rgb}">${l}</td></tr>`).join('')+'</table>';
+ return {h,t};
+}
+function exportXlsx(fileName){
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,sheet('t1'),'Потоки');
+ XLSX.utils.book_append_sheet(wb,sheet('t2'),'Універсали');
+ XLSX.writeFile(wb,fileName);
+}
+$('gs').onclick=async()=>{
+ const {h,t}=tableHtml(S.tab),msg=$('msg');
+ try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]);msg.textContent='Таблицю скопійовано. У новій Google Таблиці натисніть Ctrl+V.';}
+ catch(e){try{await navigator.clipboard.writeText(t);msg.textContent='Таблицю скопійовано (без кольорів). У новій Google Таблиці натисніть Ctrl+V.';}catch(e2){msg.textContent='Не вдалося скопіювати в буфер — скористайтеся експортом в Excel.';}}
+ try{window.open('https://sheets.new','_blank');}catch(e){}
+ msg.innerHTML+=' <a href="https://sheets.new" target="_blank" rel="noopener">Відкрити sheets.new</a>';
+};
+function gsData(tab){
+ const rows=build(tab,true),n=dim(),ft=foot(tab),minT=S.minTeams||0,W='#ffffff',NB='\u00a0';
+ const values=[['Керівник / Команда / Працівник','Графік','Тип змін',...Array.from({length:n},(_,d)=>`${d+1}\n${WD[dow(d)]}`),'Змін','Годин']];
+ const bg=[[W,W,W,...Array.from({length:n},(_,d)=>dow(d)>4?'#fde8e8':W),W,W]],bold=[1],team=[],foots=[];
+ rows.forEach(r=>{
+  const isT=r.k==='team',s=shifts(r.o.cells),tot=isT?['','']:[s,s*S.hrs],cs=r.o.cells||[];
+  values.push([NB.repeat(r.lvl*3)+rowLabel(r),r.fmt,TN[r.type],...cs,...tot]);
+  bg.push([W,W,W,...cs.map(c=>'#'+FILL[c]),W,W]);
+  if(r.k!=='w')bold.push(values.length);
+  if(isT)team.push(values.length);
+ });
+ ft.forEach(f=>{
+  values.push([f.l,'—','—',...f.v,'','']);
+  bg.push([W,W,W,...f.v.map(v=>{const x=hlFill(f,v,minT);return x?'#'+x:W;}),W,W]);
+  bold.push(values.length);foots.push(values.length);
+ });
+ const tbl=values.length,blank=Array(n+5).fill('');
+ values.push(blank.slice());bg.push(Array(n+5).fill(W));
+ LEG.forEach(([l,rgb])=>{values.push([l,...blank.slice(1)]);bg.push(['#'+rgb,...Array(n+4).fill(W)]);});
+ const w1=Math.max(14,...rows.map(r=>rowLabel(r).length+r.lvl*3));
+ return {name:`${tab==='t1'?'Потоки':'Універсали'} ${MN[S.month]} ${S.year}`,values,bg,bold,team,foot:foots,tbl,w1:Math.min(300,w1*7+24)};
+}
+$('gsCode')&&($('gsurl').onchange=()=>{S.gsUrl=$('gsurl').value.trim();save();});
+$('gscopy').onclick=async()=>{
+ const msg=$('msg');
+ try{await navigator.clipboard.writeText($('gsCode').textContent);msg.className='note';msg.textContent='Скрипт скопійовано. Вставте його в редактор Apps Script (Ctrl+V).';}
+ catch(e){msg.className='note warn';msg.textContent='Не вдалося скопіювати в буфер — виділіть і скопіюйте код вручну з файлу (блок gsCode).';}
+};
+async function sendServer(){
+ const msg=$('msg');
+ if(!canEdit()){msg.className='note warn';msg.textContent='Недостатньо прав для відправки.';return;}
+ $('gsp').disabled=true;msg.className='note';msg.textContent='Надсилаю…';
+ try{
+  const sheets=[gsData('t1'),gsData('t2')];
+  const {archive,gsUrl,ts,arch,tab,cfgHidden,namesCollapsed,...rest}=S;
+  const snap=JSON.stringify(rest);
+  const r=await gs('exportToSheets',JSON.stringify({sheets}),snap,S.month,S.year);
+  S.archive=[Object.assign({},r.entry,{snap:JSON.parse(snap)}),...(S.archive||[])];
+  archVer=(archVer||0)+1;applyView();
+  msg.textContent=`Надіслано: «${sheets[0].name}/${r.n}» та «${sheets[1].name}/${r.n}». Копію збережено в архіві.`;
+ }catch(e){msg.className='note warn';msg.textContent='Не вдалося надіслати: '+errText(e);}
+ $('gsp').disabled=false;
+}
+$('gsp').onclick=async()=>{
+ if(SERVER)return sendServer();
+ const msg=$('msg'),url=($('gsurl').value||S.gsUrl||'').trim();
+ if(/googleusercontent\.com/.test(url)){
+  $('gsset').open=true;msg.className='note warn';msg.textContent='Це тимчасова адреса, на яку Google перенаправляє після відкриття. Потрібен URL веб-застосунку з вікна «Розгортання» (починається з script.google.com і закінчується на /exec).';return;}
+ if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){
+  $('gsset').open=true;msg.className='note warn';msg.textContent=url?'URL має починатися з https://script.google.com/ і закінчуватися на /exec.':'Спочатку підключіть Google Таблицю: виконайте кроки нижче й вставте URL веб-застосунку.';return;}
+ S.gsUrl=url;save();
+ try{
+  const d=new Date(),sheets=[gsData('t1'),gsData('t2')];
+  await fetch(url,{method:'POST',mode:'no-cors',body:JSON.stringify({sheets})});
+  archiveAdd(sheets.map(x=>x.name),d.getTime());
+  msg.className='note';msg.textContent='Надіслано. У вашій Google Таблиці з’явилися нові аркуші «'+sheets[0].name+'/№» та «'+sheets[1].name+'/№» (номер ставить скрипт) — попередні лишились без змін. Копію збережено у вкладці «Архів».';
+ }catch(e){msg.className='note warn';msg.textContent='Не вдалося надіслати. Перевірте інтернет і URL веб-застосунку.';}
+};
+$('sv').onclick=()=>{
+ const msg=$('msg');
+ try{
+  save();
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  const full='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  const html=full.replace(/(<script type="application\/json" id="seed">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`Графік_${MN[S.month]}_${S.year}.html`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  msg.className='note';msg.textContent='Файл збережено. Надішліть його колегам — вони побачать усі введені дані.';
+ }catch(e){msg.className='note warn';msg.textContent='Не вдалося зберегти файл.';}
+};
+init();
+</script>
+</body>
+</html>
